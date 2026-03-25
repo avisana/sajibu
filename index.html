@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sajibu Cheiraoba: An Academic Analysis</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Styles & Typography Constraints */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #FAFAF9; /* Tailwind stone-50 */
+            color: #292524; /* Tailwind stone-800 */
+        }
+        h1, h2, h3, h4, .academic-title {
+            font-family: 'Merriweather', serif;
+        }
+        
+        /* Required Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 250px;
+                max-height: 300px;
+            }
+        }
+
+        /* Interactive Elements Custom CSS */
+        .interactive-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .card-content {
+            display: none;
+            transition: opacity 0.3s ease;
+        }
+        .interactive-card.active .card-content {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        .interactive-card.active .card-icon {
+            color: #9A3412; /* orange-800 */
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Nav highlighting */
+        .nav-link.active-nav {
+            border-left: 4px solid #9A3412;
+            color: #9A3412;
+            font-weight: 600;
+            background-color: #F5F5F4; /* stone-100 */
+        }
+        
+        /* Unicode Icon adjustments */
+        .unicode-icon {
+            font-size: 2rem;
+            line-height: 1;
+        }
+    </style>
+
+    <!-- Chosen Palette: Warm Neutrals (Stone 50/100/800) with Earthy Accents (Orange-800, Green-800) to reflect tradition, nature, and academic formality. -->
+    
+    <!-- Application Structure Plan: A side-navigation SPA (dashboard layout) was chosen to allow the user to systematically read the academic analysis section by section without losing context. The formal tone is maintained through serif headers and structured content blocks. Interactive elements are embedded within sections to break down complex lists (like ritual roles or odd-numbered offerings) into explorable, digestible pieces, enhancing learning rather than overwhelming the reader with a wall of text. -->
+    
+    <!-- Visualization & Content Choices: 
+         1. Origin (Context) -> Goal: Show Sajibu's place in the year -> Viz: Doughnut Chart (Chart.js) -> Justification: Clearly visualizes the cyclical 12-month lunar calendar, emphasizing the first month. 
+         2. Rituals -> Goal: Detail roles without clutter -> Viz: Interactive Cards -> Justification: Allows user to click specific family members to learn their duties, maintaining an organized layout.
+         3. Offerings -> Goal: Explain 'Athenpot Kaba' (odd numbers) -> Viz: Dynamic JS Element Generator -> Justification: Let users physically select 3, 5, 7, 9 to see the symbolic representation of dishes, reinforcing the numerical rule actively.
+         Library: Chart.js, Vanilla JS. Confirming NO SVG/Mermaid. -->
+         
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased flex flex-col md:flex-row min-h-screen">
+
+    <!-- Mobile Header -->
+    <header class="md:hidden bg-stone-900 text-stone-50 p-4 sticky top-0 z-50 shadow-md flex justify-between items-center">
+        <div class="academic-title font-bold text-lg">Sajibu Cheiraoba</div>
+        <button id="mobile-menu-btn" class="text-2xl focus:outline-none">&#9776;</button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:block w-full md:w-64 lg:w-72 bg-white shadow-xl h-auto md:h-screen md:sticky md:top-0 overflow-y-auto border-r border-stone-200 z-40 transition-all duration-300 absolute md:relative w-full">
+        <div class="p-6 md:p-8">
+            <h1 class="academic-title text-2xl font-bold text-stone-900 leading-tight border-b-2 border-orange-800 pb-4 mb-6">
+                Sajibu Nongma Panba
+            </h1>
+            <p class="text-sm text-stone-500 mb-8 italic">An Academic Analysis of the Meitei New Year</p>
+            <ul class="space-y-2 flex flex-col">
+                <li><button class="nav-link active-nav w-full text-left px-4 py-3 rounded text-stone-700 hover:bg-stone-100 transition" data-target="section-origin">1. Origin & Mythology</button></li>
+                <li><button class="nav-link w-full text-left px-4 py-3 rounded text-stone-700 hover:bg-stone-100 transition" data-target="section-purpose">2. Purpose of Celebration</button></li>
+                <li><button class="nav-link w-full text-left px-4 py-3 rounded text-stone-700 hover:bg-stone-100 transition" data-target="section-rituals">3. Performative Rituals</button></li>
+                <li><button class="nav-link w-full text-left px-4 py-3 rounded text-stone-700 hover:bg-stone-100 transition" data-target="section-deities">4. Deities & Offerings</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full p-4 md:p-8 lg:p-12 overflow-y-auto bg-stone-50">
+        
+        <div class="max-w-4xl mx-auto space-y-16">
+
+            <!-- Title Header for Main Body -->
+            <header class="mb-12 hidden md:block">
+                <h2 class="text-3xl lg:text-4xl font-bold text-stone-900 mb-2 academic-title">Analysis of Sajibu Cheiraoba</h2>
+                <div class="h-1 w-20 bg-orange-800 rounded"></div>
+            </header>
+
+            <!-- SECTION 1: Origin and Mythology -->
+            <section id="section-origin" class="content-section scroll-mt-24">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-stone-100 mb-8">
+                    <h3 class="text-2xl font-bold text-stone-800 mb-4 flex items-center gap-3">
+                        <span class="text-orange-800">&#10022;</span> Origin and Mythology
+                    </h3>
+                    
+                    <p class="text-stone-700 leading-relaxed mb-6 font-semibold">
+                        This section explores the historical and mythological foundations of Sajibu Cheiraoba. It contextualizes the festival within the indigenous Sanamahi faith and the structure of the traditional Meitei lunar calendar, establishing the timeline and religious precedence of the celebration.
+                    </p>
+
+                    <div class="prose max-w-none text-stone-700 leading-relaxed space-y-4">
+                        <p>
+                            The festival of <strong>Sajibu Cheiraoba</strong> (also known as <em>Sajibu Nongma Panba</em>) finds its profound roots in the antiquity of the Manipuri civilization, strictly governed by the traditional Meitei lunar calendar (Maliyaphambalcha). Historically, the initiation of this calendrical system is attributed to King Maliya Fambalcha (1359 BC - 1329 BC), marking a highly structured societal observation of time.
+                        </p>
+                        <p>
+                            Mythologically, the festival is deeply entwined with the indigenous <strong>Sanamahi faith</strong>. According to Meitei cosmology, the supreme creator, <em>Tengbanba Mapu</em>, assigned his two sons, Sanamahi and Pakhangba, the task of circling the universe. While Sanamahi embarked on a physical journey, Pakhangba merely circumambulated his parents, symbolizing that they were the universe itself. Sanamahi, the elder, was granted the dominion over the household, and his worship forms the cosmological core of this festival. 'Sajibu' denotes the first month of the Meitei lunar year, and 'Nongma Panba' signifies the first day, making this festival the solemn herald of the new year.
+                        </p>
+                    </div>
+
+                    <!-- Chart Container for Context -->
+                    <div class="mt-8 pt-8 border-t border-stone-200">
+                        <h4 class="text-lg font-bold text-stone-800 mb-4 text-center">The Meitei Lunar Calendar Context</h4>
+                        <p class="text-sm text-stone-500 mb-6 text-center">Visualizing the cycle of the year, highlighting the inaugural month of Sajibu.</p>
+                        <div class="chart-container">
+                            <canvas id="calendarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Purpose of Celebration -->
+            <section id="section-purpose" class="content-section scroll-mt-24">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-stone-100 mb-8">
+                    <h3 class="text-2xl font-bold text-stone-800 mb-4 flex items-center gap-3">
+                        <span class="text-green-800">&#10050;</span> Purpose of Celebration
+                    </h3>
+                    
+                    <p class="text-stone-700 leading-relaxed mb-6 font-semibold">
+                        Here, we examine the symbolic and philosophical objectives of the festival. This segment details why the transition of the year is marked by acts of physical renewal and the symbolic ritual of 'elevation', which represents human aspiration and spiritual progress.
+                    </p>
+
+                    <div class="prose max-w-none text-stone-700 leading-relaxed space-y-4">
+                        <p>
+                            The primary purpose of celebrating Sajibu Cheiraoba transcends mere chronological marking; it functions as a profound symbol of <strong>renewal, purification, and collective aspiration</strong>. Etymologically, 'Cheiraoba' is derived from two words: <em>Chei</em> (stick) and <em>Raoba</em> (to shout or announce). Historically, the transition of the year was announced by ringing a bell or using a stick to declare the new year, ensuring the community was conceptually aligned with the passage of time.
+                        </p>
+                        <p>
+                            Symbolically, it represents the discarding of the old—stagnation, misfortune, and impurities—and the welcoming of the new. This is physically manifested through the rigorous cleaning of households prior to the day. Furthermore, the festival culminates in a profound philosophical ritual known as <strong>Cheirao Ching Kaba</strong> (climbing the hill). In the afternoon, community members climb the nearest hillocks. This act of physical ascent is highly symbolic; it represents the 'elevation' of the human soul. It is a collective prayer and physical manifestation of the desire to rise above earthly tribulations, achieve higher spiritual consciousness, and attain prosperity in the coming year.
+                        </p>
+                    </div>
+
+                    <!-- Visual Concept: Elevation -->
+                    <div class="mt-8 bg-stone-100 rounded-lg p-6 text-center border border-stone-200">
+                        <div class="text-4xl mb-3">&#x26F0;&#xFE0F;</div>
+                        <h4 class="font-bold text-stone-800 mb-2">The Concept of Elevation (Ching Kaba)</h4>
+                        <p class="text-sm text-stone-600">The physical act of climbing small hills during the afternoon is not merely recreational, but deeply allegorical. It signifies the human pursuit of rising towards greater heights in life, character, and spiritual realization during the new lunar cycle.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Performative Rituals -->
+            <section id="section-rituals" class="content-section scroll-mt-24">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-stone-100 mb-8">
+                    <h3 class="text-2xl font-bold text-stone-800 mb-4 flex items-center gap-3">
+                        <span class="text-stone-600">&#9878;</span> Performative Rituals
+                    </h3>
+                    
+                    <p class="text-stone-700 leading-relaxed mb-6 font-semibold">
+                        This section breaks down the social and familial mechanics of the festival. It identifies the specific actors within the household and community, delineating the traditional roles they are expected to perform to ensure the successful execution of the new year rites.
+                    </p>
+
+                    <p class="text-stone-700 leading-relaxed mb-6">
+                        The performative rituals of Sajibu Cheiraoba are deeply communitarian yet intrinsically centered around the nuclear and extended family unit. The rituals act as a binding force, reinforcing social cohesion and familial hierarchies through designated roles. Click the cards below to explore the specific roles and rituals assigned to different members of the family and community.
+                    </p>
+
+                    <!-- Interactive Grid for Roles -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        
+                        <!-- Role 1 -->
+                        <div class="interactive-card bg-stone-50 border border-stone-200 rounded-lg p-5" onclick="toggleCard(this)">
+                            <div class="flex justify-between items-center mb-2">
+                                <h4 class="font-bold text-lg text-stone-800 flex items-center gap-2">
+                                    <span class="card-icon text-2xl">&#x1F469;&#x200D;&#x1F373;</span> Women of the Household
+                                </h4>
+                                <span class="text-stone-400 text-xl font-bold plus-minus">+</span>
+                            </div>
+                            <div class="card-content mt-3 text-sm text-stone-600 border-t border-stone-200 pt-3">
+                                <p>The women, particularly the mother or eldest female, hold the pivotal role of preparing the feast. They meticulously cook the <em>Athenpot</em> (offerings) and ensure the kitchen and home are ritually purified before cooking commences.</p>
+                            </div>
+                        </div>
+
+                        <!-- Role 2 -->
+                        <div class="interactive-card bg-stone-50 border border-stone-200 rounded-lg p-5" onclick="toggleCard(this)">
+                            <div class="flex justify-between items-center mb-2">
+                                <h4 class="font-bold text-lg text-stone-800 flex items-center gap-2">
+                                    <span class="card-icon text-2xl">&#x1F468;&#x200D;&#x1F466;</span> Eldest Male / Head of Family
+                                </h4>
+                                <span class="text-stone-400 text-xl font-bold plus-minus">+</span>
+                            </div>
+                            <div class="card-content mt-3 text-sm text-stone-600 border-t border-stone-200 pt-3">
+                                <p>The head of the family usually leads the formal offering. They present the prepared dishes to the deities at the designated sacred corners of the house, offering prayers for the health, wealth, and longevity of the family members.</p>
+                            </div>
+                        </div>
+
+                        <!-- Role 3 -->
+                        <div class="interactive-card bg-stone-50 border border-stone-200 rounded-lg p-5" onclick="toggleCard(this)">
+                            <div class="flex justify-between items-center mb-2">
+                                <h4 class="font-bold text-lg text-stone-800 flex items-center gap-2">
+                                    <span class="card-icon text-2xl">&#x1F381;</span> Married Daughters
+                                </h4>
+                                <span class="text-stone-400 text-xl font-bold plus-minus">+</span>
+                            </div>
+                            <div class="card-content mt-3 text-sm text-stone-600 border-t border-stone-200 pt-3">
+                                <p>A crucial social ritual involves married daughters visiting their paternal homes prior to the festival day. They bring gifts (usually clothing and food items) for their parents and siblings, renewing bonds that transcend the marital boundary.</p>
+                            </div>
+                        </div>
+
+                        <!-- Role 4 -->
+                        <div class="interactive-card bg-stone-50 border border-stone-200 rounded-lg p-5" onclick="toggleCard(this)">
+                            <div class="flex justify-between items-center mb-2">
+                                <h4 class="font-bold text-lg text-stone-800 flex items-center gap-2">
+                                    <span class="card-icon text-2xl">&#x1F46A;</span> The Community
+                                </h4>
+                                <span class="text-stone-400 text-xl font-bold plus-minus">+</span>
+                            </div>
+                            <div class="card-content mt-3 text-sm text-stone-600 border-t border-stone-200 pt-3">
+                                <p>Beyond the household, the community partakes in the <em>Ching Kaba</em> (hill climbing) in the afternoon. Later, community members exchange portions of the feast (often raw vegetables and delicacies) with neighbors, fostering social harmony.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Deities & Offerings -->
+            <section id="section-deities" class="content-section scroll-mt-24">
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-stone-100 mb-8">
+                    <h3 class="text-2xl font-bold text-stone-800 mb-4 flex items-center gap-3">
+                        <span class="text-yellow-600">&#x2728;</span> Deities and Offerings
+                    </h3>
+                    
+                    <p class="text-stone-700 leading-relaxed mb-6 font-semibold">
+                        The final section delves into the theological core of the celebration. It details the specific Sanamahi deities honored, the spatial layout of worship within the Meitei household, and the strict numerical symbolism governing the preparation of the ritual feast.
+                    </p>
+
+                    <div class="prose max-w-none text-stone-700 leading-relaxed space-y-4 mb-8">
+                        <p>
+                            The sanctity of Sajibu Cheiraoba is maintained through strict adherence to the worship of household deities integral to the Sanamahi religion. The core offerings are presented primarily to:
+                        </p>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Lainingthou Sanamahi:</strong> The supreme creator deity, residing in the sacred south-western corner of the house (<em>Sanamahi Kachin</em>).</li>
+                            <li><strong>Leimarel Sidabi:</strong> The eternal earth mother goddess, revered alongside Sanamahi.</li>
+                            <li><strong>Imoinu (Emoinu):</strong> The goddess of wealth, prosperity, and the hearth, to whom offerings are made near the traditional fireplace.</li>
+                        </ul>
+                        <p>
+                            The most defining culinary and religious ritual is the <strong>Athenpot Kaba</strong>. This involves the meticulous preparation of a lavish vegetarian feast using freshly harvested seasonal vegetables. A strict cosmological rule governs this preparation: the number of distinct dishes offered to the deities <strong>must be an odd number</strong> (e.g., 3, 5, 7, 9, 11...). In Meitei philosophy, odd numbers signify continuity, growth, and incompleteness striving for perfection, aligning with the concept of a new, unfolding year. Even numbers, conversely, often signify conclusion or finality.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Athenpot Builder -->
+                    <div class="mt-10 bg-stone-50 p-6 rounded-lg border border-stone-200 shadow-inner">
+                        <h4 class="text-lg font-bold text-stone-800 mb-2">Interactive: The Athenpot Kaba (Odd Numbers Rule)</h4>
+                        <p class="text-sm text-stone-600 mb-6">Select an odd number below to visualize the ritual offering plates. Notice how the odd number leaves an 'open' or 'unpaired' element, symbolizing continued life and prosperity.</p>
+                        
+                        <div class="flex flex-wrap gap-3 mb-6 justify-center">
+                            <button class="athenpot-btn bg-white border border-orange-800 text-orange-800 hover:bg-orange-800 hover:text-white px-6 py-2 rounded-full font-bold transition focus:outline-none" data-val="3">3 Dishes</button>
+                            <button class="athenpot-btn bg-white border border-orange-800 text-orange-800 hover:bg-orange-800 hover:text-white px-6 py-2 rounded-full font-bold transition focus:outline-none" data-val="5">5 Dishes</button>
+                            <button class="athenpot-btn bg-white border border-orange-800 text-orange-800 hover:bg-orange-800 hover:text-white px-6 py-2 rounded-full font-bold transition focus:outline-none" data-val="7">7 Dishes</button>
+                            <button class="athenpot-btn bg-white border border-orange-800 text-orange-800 hover:bg-orange-800 hover:text-white px-6 py-2 rounded-full font-bold transition focus:outline-none" data-val="9">9 Dishes</button>
+                        </div>
+
+                        <div id="dish-display" class="flex flex-wrap gap-4 justify-center min-h-[100px] items-center p-4 bg-white rounded border border-stone-200">
+                            <span class="text-stone-400 italic text-sm">Select a number above to prepare the offering...</span>
+                        </div>
+                        <div id="dish-explanation" class="text-center mt-4 text-sm font-semibold text-green-800 hidden">
+                            An odd number of dishes has been prepared, ensuring the cycle of prosperity remains continuous and unbroken.
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="mt-12 pt-6 border-t border-stone-200 text-center text-stone-500 text-sm pb-12">
+                <p>Academic Analysis of Cultural Practices &copy; 2026. Designed for exploratory learning.</p>
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        // --- 1. Mobile Menu Logic ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden');
+        });
+
+        // --- 2. Navigation & Scroll Spy Logic ---
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.content-section');
+
+        // Click to scroll
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('data-target');
+                const targetSection = document.getElementById(targetId);
+                
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+
+                // Close mobile menu on click
+                if(window.innerWidth < 768) {
+                    sidebar.classList.add('hidden');
+                }
+            });
+        });
+
+        // Scroll observer to update active nav link
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.5
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    // Remove active class from all
+                    navLinks.forEach(link => link.classList.remove('active-nav'));
+                    // Add active class to intersecting
+                    const activeLink = document.querySelector(`.nav-link[data-target="${id}"]`);
+                    if(activeLink) {
+                        activeLink.classList.add('active-nav');
+                    }
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+        // --- 3. Interactive Role Cards Logic ---
+        function toggleCard(card) {
+            // Toggle active class
+            card.classList.toggle('active');
+            
+            // Toggle plus/minus icon
+            const icon = card.querySelector('.plus-minus');
+            if (card.classList.contains('active')) {
+                icon.textContent = '-';
+            } else {
+                icon.textContent = '+';
+            }
+        }
+
+        // --- 4. Interactive Athenpot (Offerings) Logic ---
+        const athenpotBtns = document.querySelectorAll('.athenpot-btn');
+        const dishDisplay = document.getElementById('dish-display');
+        const dishExplanation = document.getElementById('dish-explanation');
+
+        // Food emojis to represent dishes
+        const foods = ['&#x1F372;', '&#x1F35A;', '&#x1F96C;', '&#x1F360;', '&#x1F954;', '&#x1F346;', '&#x1F9C5;', '&#x1F957;', '&#x1F33D;'];
+
+        athenpotBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Styling buttons
+                athenpotBtns.forEach(b => {
+                    b.classList.remove('bg-orange-800', 'text-white');
+                    b.classList.add('bg-white', 'text-orange-800');
+                });
+                this.classList.remove('bg-white', 'text-orange-800');
+                this.classList.add('bg-orange-800', 'text-white');
+
+                const count = parseInt(this.getAttribute('data-val'));
+                
+                // Clear display
+                dishDisplay.innerHTML = '';
+                
+                // Generate dishes
+                for(let i=0; i < count; i++) {
+                    const dishContainer = document.createElement('div');
+                    dishContainer.className = 'w-16 h-16 rounded-full bg-stone-100 border-2 border-stone-300 flex items-center justify-center text-3xl shadow-sm transform transition duration-500 hover:scale-110';
+                    // Animation delay for cascading effect
+                    dishContainer.style.animation = `fadeIn 0.5s ease forwards ${i * 0.1}s`;
+                    dishContainer.style.opacity = '0'; // start invisible for animation
+                    
+                    dishContainer.innerHTML = foods[i % foods.length];
+                    dishDisplay.appendChild(dishContainer);
+                }
+
+                dishExplanation.classList.remove('hidden');
+                dishExplanation.textContent = `You have prepared ${count} dishes. This odd number leaves room for growth, symbolizing endless prosperity for the coming year.`;
+            });
+        });
+
+        // --- 5. Chart.js Implementation (Meitei Calendar) ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('calendarChart').getContext('2d');
+            
+            // Meitei Months Data
+            const months = [
+                "Sajibu (New Year)", "Kalen", "Inga", "Ingen", 
+                "Thawan", "Langban", "Mera", "Hiyangei", 
+                "Poinu", "Wakching", "Phairen", "Lamta"
+            ];
+            
+            // Emphasize the first month
+            const bgColors = months.map((m, index) => 
+                index === 0 ? 'rgba(154, 52, 18, 0.8)' : 'rgba(214, 211, 209, 0.4)' // Orange for Sajibu, Stone for others
+            );
+            
+            const borderColors = months.map((m, index) => 
+                index === 0 ? 'rgba(154, 52, 18, 1)' : 'rgba(168, 162, 158, 1)'
+            );
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Lunar Months',
+                        data: Array(12).fill(1), // Equal size slices representing 1 month each
+                        backgroundColor: bgColors,
+                        borderColor: borderColors,
+                        borderWidth: 1,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Essential for custom container heights
+                    plugins: {
+                        legend: {
+                            display: false // Hide default legend to keep it clean, relying on tooltips
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (context.dataIndex === 0) {
+                                        return label + ' - The first month of the year.';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    layout: {
+                        padding: 10
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
